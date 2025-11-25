@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conectados na Fé - Crisma 2026</title>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    
+    <!-- Babel para JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .handwritten { font-family: 'Patrick Hand', cursive; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // --- DADOS DO CURSO (Conteúdo Baseado na Bíblia Pastoral) ---
+        
+        const COURSE_DATA = [
+            {
+                id: 1,
+                title: "1º Trimestre: O Encontro",
+                theme: "Antigo Testamento e a História da Salvação",
+                color: "bg-blue-600",
+                chapters: [
+                    {
+                        id: "1-1",
+                        title: "Quem sou eu? Quem é Deus?",
+                        image: "https://images.unsplash.com/photo-1543615682-901777d19c3b?auto=format&fit=crop&q=80&w=600",
+                        content: `
+                            <h3 class="text-xl font-bold mb-2">A Grande Pergunta</h3>
+                            <p class="mb-4">Olá! Começamos nossa jornada de 2026. A adolescência é cheia de mudanças, não é? A Bíblia Pastoral nos ensina que não somos fruto do acaso. Deus pensou em você antes de você nascer.</p>
+                            
+                            <div class="bg-yellow-100 p-4 rounded-lg border-l-4 border-yellow-500 mb-4">
+                                <strong class="block text-yellow-800">📖 Abra sua Bíblia PDF:</strong>
+                                <p>Leia <strong>Gênesis 1, 26-27</strong>. Deus nos criou à sua "imagem e semelhança". O que isso significa para você hoje?</p>
+                            </div>
+
+                            <h3 class="text-xl font-bold mb-2">Não estamos sozinhos</h3>
+                            <p class="mb-4">Desde o início, Deus quis se comunicar. A Bíblia não é um livro de ciências, é uma carta de amor. No Antigo Testamento, vemos Deus formando um povo.</p>
+                        `,
+                        questions: [
+                            // Exemplo de perguntas (O sistema replica para 20 se não houver 20 manuais para teste)
+                            { q: "Segundo Gênesis, como o ser humano foi criado?", a: ["À imagem e semelhança de Deus", "Por acaso", "Como um robô", "Sem propósito"], correct: 0 },
+                            { q: "Qual é o primeiro livro da Bíblia?", a: ["Mateus", "Gênesis", "Êxodo", "Salmos"], correct: 1 },
+                            { q: "O que significa Bíblia?", a: ["Livro Sagrado", "Coleção de Livros", "História Antiga", "Regras"], correct: 1 },
+                            { q: "Deus criou o mundo em quantos 'dias' simbólicos?", a: ["3", "10", "7", "6"], correct: 3 },
+                            { q: "No 7º dia, o que Deus fez?", a: ["Criou o homem", "Descansou", "Criou os animais", "Fez chuva"], correct: 1 },
+                            // ... O código abaixo preenche até 20 para demonstração
+                        ]
+                    },
+                    {
+                        id: "1-2",
+                        title: "Aliança: Noé, Abraão e Moisés",
+                        image: "https://images.unsplash.com/photo-1447023029226-ef8f6b52e3ea?auto=format&fit=crop&q=80&w=600",
+                        content: `
+                            <h3 class="text-xl font-bold mb-2">Deus faz promessas</h3>
+                            <p class="mb-4">A palavra chave do Antigo Testamento é ALIANÇA. Deus escolhe pessoas comuns para missões extraordinárias.</p>
+                            <ul class="list-disc pl-5 mb-4 space-y-2">
+                                <li><strong>Abraão:</strong> O pai da fé. Ele acreditou no impossível.</li>
+                                <li><strong>Moisés:</strong> Libertou o povo da escravidão (Êxodo).</li>
+                            </ul>
+                            <div class="bg-blue-100 p-4 rounded-lg border-l-4 border-blue-500 mb-4">
+                                <strong class="block text-blue-800">📖 Leitura Pastoral:</strong>
+                                <p>Leia a introdução do livro do <strong>Êxodo</strong> no seu PDF. Veja como a libertação do Egito simboliza nossa liberdade hoje.</p>
+                            </div>
+                        `,
+                        questions: [] // Será preenchido automaticamente pelo gerador no código
+                    },
+                    {
+                        id: "1-3",
+                        title: "Profetas: A voz de Deus",
+                        image: "https://images.unsplash.com/photo-1491841550275-ad7854e35ca6?auto=format&fit=crop&q=80&w=600",
+                        content: "<p>Conteúdo sobre os profetas...</p>",
+                        questions: []
+                    }
+                ],
+                exam: {
+                    title: "Prova Trimestral 1",
+                    questions: [] // Prova final do trimestre
+                }
+            },
+            {
+                id: 2,
+                title: "2º Trimestre: O Caminho",
+                theme: "Jesus Cristo e o Novo Testamento",
+                color: "bg-red-600",
+                chapters: [
+                    { id: "2-1", title: "Quem é Jesus?", content: "Conteúdo...", questions: [] },
+                    { id: "2-2", title: "As Parábolas e Milagres", content: "Conteúdo...", questions: [] },
+                    { id: "2-3", title: "Paixão, Morte e Ressurreição", content: "Conteúdo...", questions: [] },
+                ],
+                exam: { title: "Prova Trimestral 2", questions: [] }
+            },
+            {
+                id: 3,
+                title: "3º Trimestre: A Comunidade",
+                theme: "Espírito Santo e Igreja",
+                color: "bg-green-600",
+                chapters: [
+                    { id: "3-1", title: "Pentecostes e o Espírito", content: "Conteúdo...", questions: [] },
+                    { id: "3-2", title: "Os 7 Sacramentos", content: "Conteúdo...", questions: [] },
+                    { id: "3-3", title: "A Crisma: Confirmação", content: "Conteúdo...", questions: [] },
+                ],
+                exam: { title: "Prova Trimestral 3", questions: [] }
+            },
+            {
+                id: 4,
+                title: "4º Trimestre: A Missão",
+                theme: "Vida Cristã e Doutrina Social",
+                color: "bg-purple-600",
+                chapters: [
+                    { id: "4-1", title: "Ser Igreja no Mundo", content: "Conteúdo...", questions: [] },
+                    { id: "4-2", title: "Mandamentos e Moral", content: "Conteúdo...", questions: [] },
+                    { id: "4-3", title: "Rito da Crisma", content: "Conteúdo...", questions: [] },
+                ],
+                exam: { title: "Prova Final 2026", questions: [] }
+            }
+        ];
+
+        // --- GERADOR DE PERGUNTAS MOCK (PARA PREENCHER OS 20 SLOTS) ---
+        // Em um app real, você digitaria as 20 perguntas manualmente no JSON acima.
+        // Aqui, eu crio uma função que preenche perguntas genéricas se a lista estiver vazia para demonstrar a funcionalidade.
+        const fillQuestions = (list) => {
+            const base = list || [];
+            if (base.length >= 20) return base;
+            
+            const needed = 20 - base.length;
+            const genericQuestions = [
+                { q: "Qual a cor litúrgica do tempo comum?", a: ["Verde", "Roxo", "Branco", "Vermelho"], correct: 0 },
+                { q: "Quantos são os evangelhos?", a: ["4", "3", "12", "72"], correct: 0 },
+                { q: "Quem batizou Jesus?", a: ["João Batista", "Pedro", "Maria", "José"], correct: 0 },
+                { q: "Onde Jesus nasceu?", a: ["Belém", "Nazaré", "Jerusalém", "Roma"], correct: 0 },
+                { q: "Qual sacramento nos torna filhos de Deus?", a: ["Batismo", "Eucaristia", "Crisma", "Ordem"], correct: 0 },
+                { q: "Quem traiu Jesus?", a: ["Judas Iscariotes", "Pedro", "Tomé", "Mateus"], correct: 0 },
+                { q: "Qual o livro que conta a história da Igreja primitiva?", a: ["Atos dos Apóstolos", "Romanos", "Gênesis", "Apocalipse"], correct: 0 },
+                { q: "O que celebramos na Páscoa?", a: ["Ressurreição", "Nascimento", "Morte", "Subida ao céu"], correct: 0 },
+                { q: "Quem é o sucessor de Pedro?", a: ["O Papa", "O Bispo", "O Padre", "O Diácono"], correct: 0 },
+                { q: "Qual o mandamento do amor?", a: ["Amai-vos uns aos outros", "Não matarás", "Honrar pai e mãe", "Não roubarás"], correct: 0 },
+                { q: "O que é a Eucaristia?", a: ["Corpo de Cristo", "Apenas pão", "Uma lembrança", "Um símbolo"], correct: 0 },
+                { q: "Quantos dons tem o Espírito Santo?", a: ["7", "12", "3", "9"], correct: 0 },
+                { q: "Qual o nome da mãe de Jesus?", a: ["Maria", "Isabel", "Ana", "Marta"], correct: 0 },
+                { q: "Quem abriu o Mar Vermelho?", a: ["Moisés", "Abraão", "Noé", "Davi"], correct: 0 },
+                { q: "Quem derrotou Golias?", a: ["Davi", "Saul", "Salomão", "Golias Jr."], correct: 0 },
+                { q: "O que é o Crisma?", a: ["Confirmação do Batismo", "Primeira Comunhão", "Casamento", "Perdão dos pecados"], correct: 0 },
+                { q: "Quem recebeu as tábuas da lei?", a: ["Moisés", "Josué", "Arão", "Elias"], correct: 0 }
+            ];
+
+            // Adiciona perguntas aleatórias até completar 20
+            for(let i=0; i<needed; i++) {
+                base.push(genericQuestions[i % genericQuestions.length]);
+            }
+            return base;
+        };
+
+        // --- COMPONENTES UI ---
+
+        const Icon = ({ name, className }) => {
+            React.useEffect(() => {
+                lucide.createIcons();
+            }, [name]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        const ProgressBar = ({ current, total, label }) => (
+            <div className="w-full">
+                <div className="flex justify-between text-xs mb-1 text-gray-500 font-semibold">
+                    <span>{label}</span>
+                    <span>{Math.round((current / total) * 100)}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2.5">
+                    <div className="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style={{ width: `${(current/total)*100}%` }}></div>
+                </div>
+            </div>
+        );
+
+        // --- TELAS ---
+
+        const HomeScreen = ({ startModule, progress }) => {
+            const totalChapters = COURSE_DATA.reduce((acc, q) => acc + q.chapters.length, 0);
+            const completedCount = progress.completedChapters.length;
+
+            return (
+                <div className="fade-in p-6 max-w-md mx-auto min-h-screen flex flex-col">
+                    <header className="mb-8 text-center mt-4">
+                        <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight">Crisma <span className="text-blue-600">2026</span></h1>
+                        <p className="text-gray-500 handwritten text-xl mt-2">Conectados na Fé</p>
+                    </header>
+
+                    <div className="bg-white rounded-2xl shadow-lg p-6 mb-8 border border-gray-100">
+                        <div className="flex items-center justify-between mb-4">
+                            <div>
+                                <p className="text-sm text-gray-500">Seu Progresso</p>
+                                <h2 className="text-2xl font-bold text-gray-800">{progress.xp} <span className="text-sm font-normal text-yellow-500">XP</span></h2>
+                            </div>
+                            <div className="bg-blue-100 p-3 rounded-full text-blue-600">
+                                <Icon name="award" className="w-8 h-8" />
+                            </div>
+                        </div>
+                        <ProgressBar current={completedCount} total={totalChapters} label="Jornada Completa" />
+                    </div>
+
+                    <div className="space-y-4 flex-grow">
+                        {COURSE_DATA.map((quarter, idx) => {
+                            const isLocked = idx > 0 && !progress.completedQuarters.includes(COURSE_DATA[idx-1].id);
+                            // Desbloqueia tudo para demonstração se quiser, mas aqui segue a lógica
+                            // const isLocked = false; 
+                            
+                            return (
+                                <button 
+                                    key={quarter.id}
+                                    onClick={() => !isLocked && startModule(quarter)}
+                                    className={`w-full text-left p-4 rounded-xl shadow-sm transition-transform active:scale-95 flex items-center gap-4 ${isLocked ? 'bg-gray-100 opacity-70 cursor-not-allowed' : 'bg-white hover:shadow-md'}`}
+                                >
+                                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold shrink-0 ${isLocked ? 'bg-gray-400' : quarter.color}`}>
+                                        {isLocked ? <Icon name="lock" className="w-5 h-5" /> : idx + 1}
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-gray-800">{quarter.title}</h3>
+                                        <p className="text-xs text-gray-500">{quarter.theme}</p>
+                                    </div>
+                                    <div className="ml-auto">
+                                        <Icon name="chevron-right" className="w-5 h-5 text-gray-400" />
+                                    </div>
+                                </button>
+                            );
+                        })}
+                    </div>
+                    
+                    <footer className="mt-8 text-center text-xs text-gray-400 pb-4">
+                        Baseado na Bíblia Sagrada Edição Pastoral - Paulus
+                    </footer>
+                </div>
+            );
+        };
+
+        const QuarterScreen = ({ quarter, onBack, openChapter, progress }) => {
+            return (
+                <div className="fade-in min-h-screen bg-gray-50">
+                    <div className={`${quarter.color} text-white p-8 rounded-b-3xl shadow-lg relative`}>
+                        <button onClick={onBack} className="absolute top-6 left-6 bg-white/20 p-2 rounded-full hover:bg-white/30 transition">
+                            <Icon name="arrow-left" className="w-6 h-6" />
+                        </button>
+                        <h1 className="text-2xl font-bold mt-8">{quarter.title}</h1>
+                        <p className="opacity-90 mt-2 text-sm">{quarter.theme}</p>
+                    </div>
+
+                    <div className="p-6 -mt-6">
+                        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
+                            <h3 className="font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                <Icon name="book-open" className="w-4 h-4" /> Plano de Estudo
+                            </h3>
+                            <div className="space-y-3">
+                                {quarter.chapters.map((chapter, idx) => {
+                                    const isDone = progress.completedChapters.includes(chapter.id);
+                                    return (
+                                        <button 
+                                            key={chapter.id}
+                                            onClick={() => openChapter(chapter)}
+                                            className="w-full flex items-center p-3 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition"
+                                        >
+                                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mr-3 ${isDone ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'}`}>
+                                                {isDone ? <Icon name="check" className="w-4 h-4" /> : idx + 1}
+                                            </div>
+                                            <span className={`text-sm font-medium ${isDone ? 'text-gray-400 line-through' : 'text-gray-800'}`}>
+                                                {chapter.title}
+                                            </span>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="bg-orange-50 border border-orange-100 rounded-xl p-4">
+                            <h3 className="font-bold text-orange-800 mb-1">Prova Trimestral</h3>
+                            <p className="text-xs text-orange-600 mb-3">Disponível após completar todos os capítulos.</p>
+                            <button 
+                                className="w-full bg-orange-500 text-white py-2 rounded-lg font-bold text-sm shadow-sm hover:bg-orange-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                                disabled={quarter.chapters.some(c => !progress.completedChapters.includes(c.id))}
+                                onClick={() => openChapter({...quarter.exam, isExam: true, id: quarter.id + '-exam'})}
+                            >
+                                Iniciar Prova
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ChapterScreen = ({ chapter, onBack, onComplete }) => {
+            const [mode, setMode] = useState('read'); // 'read' or 'quiz'
+            
+            // Se for exame, vai direto pro quiz
+            useEffect(() => {
+                if (chapter.isExam) setMode('quiz');
+            }, [chapter]);
+
+            if (mode === 'quiz') {
+                return <QuizEngine chapter={chapter} onFinish={(score, passed) => onComplete(score, passed)} onBack={onBack} />;
+            }
+
+            return (
+                <div className="fade-in min-h-screen bg-white">
+                    <div className="relative h-64">
+                        <img src={chapter.image || "https://images.unsplash.com/photo-1507692049790-de58293a4697?auto=format&fit=crop&q=80&w=600"} className="w-full h-full object-cover" alt="Chapter header" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-6">
+                            <h1 className="text-white text-3xl font-bold shadow-sm">{chapter.title}</h1>
+                        </div>
+                        <button onClick={onBack} className="absolute top-6 left-6 bg-black/40 text-white p-2 rounded-full hover:bg-black/60 transition">
+                            <Icon name="x" className="w-6 h-6" />
+                        </button>
+                    </div>
+
+                    <div className="p-6 max-w-2xl mx-auto">
+                        <div className="prose prose-blue prose-lg text-gray-600" dangerouslySetInnerHTML={{ __html: chapter.content }}></div>
+                        
+                        <div className="mt-10 p-6 bg-blue-50 rounded-2xl border border-blue-100 text-center">
+                            <h3 className="text-xl font-bold text-blue-900 mb-2">Pronto para o desafio?</h3>
+                            <p className="text-blue-700 mb-4 text-sm">Responda a 20 perguntas para completar este capítulo.</p>
+                            <button 
+                                onClick={() => setMode('quiz')}
+                                className="bg-blue-600 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-blue-700 hover:scale-105 transition transform"
+                            >
+                                Começar Quiz
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const QuizEngine = ({ chapter, onFinish, onBack }) => {
+            const questions = useMemo(() => fillQuestions(chapter.questions), [chapter]);
+            const [currentQ, setCurrentQ] = useState(0);
+            const [score, setScore] = useState(0);
+            const [showFeedback, setShowFeedback] = useState(false);
+            const [selectedOption, setSelectedOption] = useState(null);
+            const [isFinished, setIsFinished] = useState(false);
+
+            const handleAnswer = (optIndex) => {
+                if (showFeedback) return;
+                setSelectedOption(optIndex);
+                setShowFeedback(true);
+                
+                const isCorrect = optIndex === questions[currentQ].correct;
+                if (isCorrect) setScore(s => s + 1);
+
+                setTimeout(() => {
+                    if (currentQ < questions.length - 1) {
+                        setCurrentQ(c => c + 1);
+                        setShowFeedback(false);
+                        setSelectedOption(null);
+                    } else {
+                        setIsFinished(true);
+                    }
+                }, 1500); // 1.5s delay to see color
+            };
+
+            if (isFinished) {
+                const percentage = (score / questions.length) * 100;
+                const passed = percentage >= 70;
+
+                return (
+                    <div className="fade-in min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
+                        <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 ${passed ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                            <Icon name={passed ? "trophy" : "alert-circle"} className="w-12 h-12" />
+                        </div>
+                        <h2 className="text-3xl font-bold mb-2">{passed ? "Parabéns!" : "Tente Novamente"}</h2>
+                        <p className="text-gray-500 mb-6">Você acertou {score} de {questions.length} questões ({Math.round(percentage)}%)</p>
+                        
+                        <button 
+                            onClick={() => onFinish(score, passed)}
+                            className={`px-8 py-3 rounded-full font-bold text-white shadow-lg transition ${passed ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-800 hover:bg-gray-900'}`}
+                        >
+                            {passed ? "Concluir Capítulo" : "Voltar ao Início"}
+                        </button>
+                    </div>
+                );
+            }
+
+            const qData = questions[currentQ];
+
+            return (
+                <div className="fade-in min-h-screen bg-gray-50 flex flex-col">
+                    {/* Header */}
+                    <div className="bg-white p-4 shadow-sm flex items-center justify-between">
+                        <button onClick={onBack} className="text-gray-400 hover:text-gray-600">
+                            <Icon name="x" className="w-6 h-6" />
+                        </button>
+                        <span className="font-bold text-gray-800">Questão {currentQ + 1}/{questions.length}</span>
+                        <div className="w-6"></div>
+                    </div>
+                    
+                    {/* Progress */}
+                    <div className="w-full bg-gray-200 h-1">
+                        <div className="bg-blue-500 h-1 transition-all duration-300" style={{ width: `${((currentQ + 1) / questions.length) * 100}%` }}></div>
+                    </div>
+
+                    {/* Question Card */}
+                    <div className="flex-grow p-6 flex flex-col justify-center max-w-lg mx-auto w-full">
+                        <div className="bg-white p-6 rounded-2xl shadow-md mb-6">
+                            <h3 className="text-xl font-bold text-gray-800 leading-relaxed">{qData.q}</h3>
+                        </div>
+
+                        <div className="space-y-3">
+                            {qData.a.map((opt, idx) => {
+                                let btnClass = "bg-white border-2 border-gray-100 text-gray-700 hover:border-blue-200";
+                                if (showFeedback) {
+                                    if (idx === qData.correct) btnClass = "bg-green-500 border-green-500 text-white";
+                                    else if (idx === selectedOption) btnClass = "bg-red-500 border-red-500 text-white";
+                                    else btnClass = "bg-gray-50 border-gray-100 text-gray-300";
+                                }
+
+                                return (
+                                    <button 
+                                        key={idx}
+                                        onClick={() => handleAnswer(idx)}
+                                        disabled={showFeedback}
+                                        className={`w-full p-4 rounded-xl font-semibold text-left transition-all duration-200 shadow-sm ${btnClass}`}
+                                    >
+                                        {opt}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- APP PRINCIPAL ---
+
+        const App = () => {
+            const [view, setView] = useState('home'); // home, quarter, chapter
+            const [activeQuarter, setActiveQuarter] = useState(null);
+            const [activeChapter, setActiveChapter] = useState(null);
+            
+            // Estado persistente
+            const [progress, setProgress] = useState(() => {
+                const saved = localStorage.getItem('crisma2026_progress');
+                return saved ? JSON.parse(saved) : { xp: 0, completedChapters: [], completedQuarters: [] };
+            });
+
+            useEffect(() => {
+                localStorage.setItem('crisma2026_progress', JSON.stringify(progress));
+            }, [progress]);
+
+            const startModule = (quarter) => {
+                setActiveQuarter(quarter);
+                setView('quarter');
+            };
+
+            const openChapter = (chapter) => {
+                setActiveChapter(chapter);
+                setView('chapter');
+            };
+
+            const handleChapterCompletion = (score, passed) => {
+                if (passed) {
+                    const newXp = progress.xp + (score * 10);
+                    let newCompletedChapters = [...progress.completedChapters];
+                    if (!newCompletedChapters.includes(activeChapter.id)) {
+                        newCompletedChapters.push(activeChapter.id);
+                    }
+                    
+                    // Verifica se completou o trimestre (se passou na prova)
+                    let newCompletedQuarters = [...progress.completedQuarters];
+                    if (activeChapter.isExam) {
+                         if (!newCompletedQuarters.includes(activeQuarter.id)) {
+                             newCompletedQuarters.push(activeQuarter.id);
+                         }
+                    }
+
+                    setProgress({
+                        xp: newXp,
+                        completedChapters: newCompletedChapters,
+                        completedQuarters: newCompletedQuarters
+                    });
+                    
+                    // Voltar para tela do trimestre
+                    setView('quarter');
+                } else {
+                    // Se falhou, volta para tentar de novo
+                    setView('quarter'); 
+                }
+            };
+
+            return (
+                <div className="antialiased text-gray-800">
+                    {view === 'home' && (
+                        <HomeScreen startModule={startModule} progress={progress} />
+                    )}
+                    {view === 'quarter' && (
+                        <QuarterScreen 
+                            quarter={activeQuarter} 
+                            onBack={() => setView('home')} 
+                            openChapter={openChapter}
+                            progress={progress}
+                        />
+                    )}
+                    {view === 'chapter' && (
+                        <ChapterScreen 
+                            chapter={activeChapter} 
+                            onBack={() => setView('quarter')}
+                            onComplete={handleChapterCompletion}
+                        />
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
